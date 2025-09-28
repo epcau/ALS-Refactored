@@ -176,7 +176,7 @@ void UAlsAnimNotify_FootstepEffects::Notify(USkeletalMeshComponent* Mesh, UAnimS
 
 	if (bSpawnSound)
 	{
-		SpawnSound(Character, Mesh, EffectSettings->Sound, FootstepLocation, FootstepRotation);
+		SpawnSound(Character, FootstepHit, Mesh, EffectSettings->Sound, FootstepLocation, FootstepRotation);
 	}
 
 	if (bSpawnDecal)
@@ -190,7 +190,7 @@ void UAlsAnimNotify_FootstepEffects::Notify(USkeletalMeshComponent* Mesh, UAnimS
 	}
 }
 
-void UAlsAnimNotify_FootstepEffects::SpawnSound(const AAlsCharacter* Character, USkeletalMeshComponent* Mesh, const FAlsFootstepSoundSettings& SoundSettings,
+void UAlsAnimNotify_FootstepEffects::SpawnSound(const AAlsCharacter* Character, const FHitResult FootstepHit, USkeletalMeshComponent* Mesh, const FAlsFootstepSoundSettings& SoundSettings,
                                                 const FVector& FootstepLocation, const FQuat& FootstepRotation) const
 {
 	auto VolumeMultiplier{SoundVolumeMultiplier};
@@ -222,7 +222,7 @@ void UAlsAnimNotify_FootstepEffects::SpawnSound(const AAlsCharacter* Character, 
 			                                               FootstepRotation.Rotator(),
 			                                               VolumeMultiplier, SoundPitchMultiplier);
 			
-			const_cast<AAlsCharacter*>(Character)->SpawnFootstepSound(VolumeMultiplier, SoundPitchMultiplier);
+			const_cast<AAlsCharacter*>(Character)->SpawnFootstepSound(FootstepHit, static_cast<int32>(SoundType), VolumeMultiplier, SoundPitchMultiplier);
 
 		}
 	}
