@@ -74,8 +74,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "State|Als Character", Transient)
 	FAlsMovementBaseState MovementBase;
 
-	// Replicated raw view rotation. Depending on the context, this rotation can be in world space, or in movement
-	// base space. In most cases, it is better to use FAlsViewState::Rotation to take advantage of network smoothing.
+	/// Replicated raw view rotation. Depending on the context, this rotation can be in world space, or in movement
+	/// base space. In most cases, it is better to use FAlsViewState::Rotation to take advantage of network smoothing.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "State|Als Character", Transient,
 		ReplicatedUsing = "OnReplicated_ReplicatedViewRotation")
 	FRotator ReplicatedViewRotation{ForceInit};
@@ -371,13 +371,13 @@ private:
 	void SetReplicatedViewRotation(const FRotator& NewViewRotation, bool bSendRpc);
 
 	UFUNCTION(Server, Unreliable)
-	void ServerSetReplicatedViewRotation(const FRotator& NewViewRotation);
+	void ServerSetReplicatedViewRotation(FRotator NewViewRotation);
 
 	UFUNCTION()
 	void OnReplicated_ReplicatedViewRotation();
 
 public:
-	void CorrectViewNetworkSmoothing(const FRotator& NewTargetRotation, bool bRotationIsBaseRelative);
+	void CorrectViewNetworkSmoothing(const FRotator& TargetRotation);
 
 public:
 	const FAlsViewState& GetViewState() const;
@@ -463,22 +463,23 @@ protected:
 
 	void SetTargetYawAngleSmooth(float TargetYawAngle, float DeltaTime, float RotationSpeed);
 
-	void RefreshViewRelativeTargetYawAngle();
+	void RefreshTargetYawAngleViewSpace();
 
 	// Rolling
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "ALS|Character")
-	void StartRolling(float PlayRate = 1.0f);
-
 	UFUNCTION(BlueprintNativeEvent, Category = "Als Character")
 	UAnimMontage* SelectRollMontage();
 
 	bool IsRollingAllowedToStart(const UAnimMontage* Montage) const;
 
-private:
-	void StartRolling(float PlayRate, float TargetYawAngle);
+	UFUNCTION(BlueprintCallable, Category = "ALS|Character")
+	void StartRollingGrounded(float PlayRate = 1.0f);
 
+	UFUNCTION(BlueprintCallable, Category = "ALS|Character")
+	void StartRolling(float TargetYawAngle, float PlayRate = 1.0f);
+
+private:
 	UFUNCTION(Server, Reliable)
 	void ServerStartRolling(UAnimMontage* Montage, float PlayRate, float InitialYawAngle, float TargetYawAngle);
 
@@ -498,10 +499,10 @@ public:
 	bool IsMantlingAllowedToStart() const;
 
 	UFUNCTION(BlueprintCallable, Category = "ALS|Character", Meta = (ReturnDisplayName = "Success"))
-	bool StartMantlingGrounded();
+	bool StartMantling();
 
 private:
-	bool StartMantlingInAir();
+	bool AutoStartMantling();
 
 	bool StartMantling(const FAlsMantlingTraceSettings& TraceSettings);
 
