@@ -46,7 +46,7 @@ namespace AlsEnsure
 
 		if (FPlatformTime::GetSecondsPerCycle() != 0.0f)
 		{
-			TStringBuilder<128> EnsureBuilder{
+			TStringBuilder<512> EnsureBuilder{
 				InPlace, ANSITEXTVIEW("Ensure failed: "), EnsureInfo.Expression, ANSITEXTVIEW(", File: "),
 				EnsureInfo.FilePath ? EnsureInfo.FilePath : "Unknown", ANSITEXTVIEW(", Line: "), EnsureInfo.LineNumber, ANSITEXTVIEW(".")
 			};
