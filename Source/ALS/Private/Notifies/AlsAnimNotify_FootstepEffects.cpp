@@ -87,7 +87,7 @@ void UAlsAnimNotify_FootstepEffects::Notify(USkeletalMeshComponent* Mesh, UAnimS
 		return;
 	}
 
-	const auto* Character{Cast<AAlsCharacter>(Mesh->GetOwner())};
+	auto* Character{Cast<AAlsCharacter>(Mesh->GetOwner())};
 
 	if (bSkipEffectsWhenInAir && IsValid(Character) && Character->GetLocomotionMode() == AlsLocomotionModeTags::InAir)
 	{
@@ -176,7 +176,13 @@ void UAlsAnimNotify_FootstepEffects::Notify(USkeletalMeshComponent* Mesh, UAnimS
 
 	if (bSpawnSound)
 	{
-		SpawnSound(Character, FootstepHit, Mesh, EffectSettings->Sound, FootstepLocation, FootstepRotation);
+		if (IsValid(Character) && World->WorldType != EWorldType::EditorPreview)
+		{
+			Character->SpawnFootstepSound(FootstepHit, static_cast<int32>(SoundType),
+			                              SoundVolumeMultiplier, SoundPitchMultiplier);
+		}
+
+		SpawnSound(Mesh, EffectSettings->Sound, FootstepLocation, FootstepRotation);
 	}
 
 	if (bSpawnDecal)
@@ -190,7 +196,7 @@ void UAlsAnimNotify_FootstepEffects::Notify(USkeletalMeshComponent* Mesh, UAnimS
 	}
 }
 
-void UAlsAnimNotify_FootstepEffects::SpawnSound(const AAlsCharacter* Character, const FHitResult FootstepHit, USkeletalMeshComponent* Mesh, const FAlsFootstepSoundSettings& SoundSettings,
+void UAlsAnimNotify_FootstepEffects::SpawnSound(USkeletalMeshComponent* Mesh, const FAlsFootstepSoundSettings& SoundSettings,
                                                 const FVector& FootstepLocation, const FQuat& FootstepRotation) const
 {
 	auto VolumeMultiplier{SoundVolumeMultiplier};
@@ -221,9 +227,6 @@ void UAlsAnimNotify_FootstepEffects::SpawnSound(const AAlsCharacter* Character, 
 			Audio = UGameplayStatics::SpawnSoundAtLocation(World, SoundSettings.Sound.Get(), FootstepLocation,
 			                                               FootstepRotation.Rotator(),
 			                                               VolumeMultiplier, SoundPitchMultiplier);
-			
-			const_cast<AAlsCharacter*>(Character)->SpawnFootstepSound(FootstepHit, static_cast<int32>(SoundType), VolumeMultiplier, SoundPitchMultiplier);
-
 		}
 	}
 	else if (SoundSettings.SpawnMode == EAlsFootstepSoundSpawnMode::SpawnAttachedToFootBone)

@@ -593,7 +593,8 @@ private:
 
 public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Als Character")
-	void SpawnFootstepSound(const FHitResult FootstepHit, const int SoundType , const float VolumeMultiplier, const float PitchMultiplier);
+	void SpawnFootstepSound(const FHitResult& FootstepHit, int32 SoundType, float VolumeMultiplier, float PitchMultiplier);
+
 	// Debug
 
 public:
