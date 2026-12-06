@@ -1421,7 +1421,14 @@ void AAlsCharacter::RefreshLocomotion()
 		// Implicitly send the initial velocity yaw angle from the owning client to other clients,
 		// since VelocityYawAngle changes are not always detected on the server for very short moves.
 
+		// Eon: not while the owner itself keeps its rotation (blocked after a landing, no input). The receivers
+		// unblock and turn to the angle, so a tiny slide (landing after a spawn, the capsule resizing when a rider
+		// mounts or dismounts) left the server and other clients facing the slide direction while the owner did not.
+		// Players only: AI moves without acceleration (no input, ever), and this multicast is what unblocks its
+		// rotation when it starts moving; gating it froze every NPC's facing while walking (2026-12-06).
+
 		if (bSendInitialVelocityYawAngle &&
+		    (!IsPlayerControlled() || LocomotionState.bHasInput || !LocomotionState.bRotationTowardsLastInputDirectionBlocked) &&
 		    (GetLocalRole() == ROLE_AutonomousProxy ||
 		     GetRemoteRole() == ROLE_SimulatedProxy ||
 		     (IsNetMode(NM_ListenServer) && IsLocallyControlled())))
